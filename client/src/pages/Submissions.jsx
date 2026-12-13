@@ -8,6 +8,7 @@ import {
   AlertCircle,
   FileCode2,
   BrainCircuit,
+  Bot,
 } from "lucide-react";
 import {
   listSubmissions,
@@ -223,6 +224,7 @@ function Submissions() {
   const [lcStatus, setLcStatus] = useState(null);
   const [sourceTarget, setSourceTarget] = useState(null);
   const [analysisTarget, setAnalysisTarget] = useState(null);
+  const [analysisTab, setAnalysisTab] = useState("analysis");
 
   useEffect(() => {
     const p = searchParams.get("platform") || "";
@@ -269,8 +271,8 @@ function Submissions() {
             Submissions
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Unified Codeforces and LeetCode attempts — view source and run static
-            analysis
+            Unified Codeforces and LeetCode attempts — view source, run static
+            analysis, and ask Gemini to review the code
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -321,7 +323,8 @@ function Submissions() {
           or <span className="font-semibold">Import from CF</span> when{" "}
           <code className="text-xs">CF_API_KEY</code> /{" "}
           <code className="text-xs">CF_API_SECRET</code> are configured for your
-          handle. Then click <span className="font-semibold">Analyze</span>.
+          handle. Then open <span className="font-semibold">Analyze</span> or{" "}
+          <span className="font-semibold">AI review</span>.
         </div>
       )}
 
@@ -346,7 +349,7 @@ function Submissions() {
                   <th className="px-4 py-3 font-semibold">Language</th>
                   <th className="px-4 py-3 font-semibold">When</th>
                   <th className="px-4 py-3 font-semibold">Source</th>
-                  <th className="px-4 py-3 font-semibold">Analysis</th>
+                  <th className="px-4 py-3 font-semibold">Review</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -403,13 +406,29 @@ function Submissions() {
                       </button>
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => setAnalysisTarget(sub)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 dark:text-violet-400 hover:underline"
-                      >
-                        <BrainCircuit className="w-3.5 h-3.5" /> Analyze
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAnalysisTab("analysis");
+                            setAnalysisTarget(sub);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 dark:text-violet-400 hover:underline"
+                        >
+                          <BrainCircuit className="w-3.5 h-3.5" /> Analyze
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAnalysisTab("ai");
+                            setAnalysisTarget(sub);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium hover:underline"
+                          style={{ color: "var(--accent)" }}
+                        >
+                          <Bot className="w-3.5 h-3.5" /> AI
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -459,6 +478,7 @@ function Submissions() {
       {analysisTarget && (
         <AnalysisPanel
           submission={analysisTarget}
+          initialTab={analysisTab}
           onClose={() => {
             setAnalysisTarget(null);
             load();

@@ -1,12 +1,36 @@
 import api from "./api";
 
 export const REVIEW_TYPES = [
-  { id: "explain", label: "Explain" },
-  { id: "line_by_line", label: "Line by line" },
-  { id: "correctness", label: "Correctness" },
-  { id: "complexity", label: "Complexity" },
-  { id: "optimization", label: "Optimization" },
-  { id: "edge_cases", label: "Edge cases" },
+  {
+    id: "explain",
+    label: "Explain",
+    hint: "Walk through what the solution is doing",
+  },
+  {
+    id: "line_by_line",
+    label: "Line by line",
+    hint: "Comment on important blocks, not every line",
+  },
+  {
+    id: "correctness",
+    label: "Correctness",
+    hint: "Spot logic gaps and likely wrong answers",
+  },
+  {
+    id: "complexity",
+    label: "Complexity",
+    hint: "Time and extra space from the written code",
+  },
+  {
+    id: "optimization",
+    label: "Optimization",
+    hint: "Faster or simpler approaches that fit this problem",
+  },
+  {
+    id: "edge_cases",
+    label: "Edge cases",
+    hint: "Inputs and constraints this code may miss",
+  },
 ];
 
 export const getAiStatus = async () => {

@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   { name: "Profile", href: "/profile", icon: User, keywords: ["account", "codeforces", "leetcode", "avatar"] },
   { name: "Analytics", href: "/analytics", icon: BarChart3, keywords: ["charts", "heatmap", "performance"] },
   { name: "Contests", href: "/contests", icon: Trophy, keywords: ["competition", "upcoming", "rating"] },
-  { name: "Submissions", href: "/submissions", icon: FileCode2, keywords: ["code", "leetcode", "verdict", "attempts"] },
+  { name: "Submissions", href: "/submissions", icon: FileCode2, keywords: ["code", "leetcode", "verdict", "attempts", "analyze", "ai", "review", "gemini"] },
   { name: "Settings", href: "/settings", icon: Settings, keywords: ["preferences", "password", "theme"] },
 ];
 

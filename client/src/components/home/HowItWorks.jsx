@@ -27,7 +27,7 @@ function HowItWorks() {
     {
       icon: BarChart3,
       title: "Track & Analyze",
-      description: "Get detailed insights into your performance with beautiful analytics and charts.",
+      description: "Sync contests, run static analysis on your source, and get a Gemini review without executing code.",
       color: "green"
     },
     {

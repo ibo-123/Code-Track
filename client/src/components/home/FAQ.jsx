@@ -32,6 +32,10 @@ function FAQ() {
       answer: "Our rating prediction system uses advanced machine learning algorithms trained on thousands of contests. While not 100% accurate, it provides a reliable estimate of your potential rating."
     },
     {
+      question: "How does AI code review work?",
+      answer: "On Submissions, open AI review after attaching source. Gemini explains the code, comments on correctness, complexity, optimizations, and edge cases. Reviews are static only — CodeTrack never executes your program."
+    },
+    {
       question: "Is my data secure?",
       answer: "Yes, we take security seriously. All data is encrypted in transit and at rest. We never share your personal information with third parties without your explicit consent."
     },

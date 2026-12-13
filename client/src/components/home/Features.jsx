@@ -4,7 +4,6 @@ import {
   Trophy, 
   Users, 
   Zap, 
-  Target, 
   BookOpen,
   Sparkles
 } from "lucide-react";
@@ -36,9 +35,9 @@ function Features() {
       color: "purple"
     },
     {
-      icon: Target,
-      title: "Smart Recommendations",
-      description: "AI-powered problem suggestions tailored to your skill level and goals.",
+      icon: Sparkles,
+      title: "AI Code Review",
+      description: "Ask Gemini to explain, check correctness, estimate complexity, and flag edge cases on your submissions.",
       color: "red"
     },
     {
