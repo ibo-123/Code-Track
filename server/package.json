@@ -2,28 +2,35 @@
   "type": "module",
   "name": "server",
   "version": "1.0.0",
-  "description": "CodeTrack API",
+  "description": "",
   "license": "ISC",
   "author": "",
-  "main": "src/server.js",
+  "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test --test-concurrency=1 --test-reporter=spec tests/submission.unified.test.js tests/leetcode.phase2.test.js tests/analysis.phase3.test.js",
+    "migrate:submissions-phase1": "node src/scripts/migrateSubmissionsPhase1.js"
   },
   "keywords": [],
   "dependencies": {
+    "@babel/parser": "^7.29.9",
     "@getbrevo/brevo": "^6.0.2",
     "axios": "^1.18.1",
     "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "googleapis": "^173.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.4",
-    "multer": "^2.2.0"
+    "multer": "^2.2.0",
+    "resend": "^6.18.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "mongodb-memory-server": "^10.4.3",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.1"
   }
 }

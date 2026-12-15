@@ -134,15 +134,23 @@ function ChangePassword() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 max-w-md mx-auto">
+    <form onSubmit={handleSubmit} className="space-y-5 max-w-md">
       {/* Title */}
-      <div className="flex items-center gap-2 mb-6">
-        <div className="p-2 bg-blue-50 rounded-lg">
-          <Key className="w-5 h-5 text-blue-600" />
+      <div className="flex items-center gap-3 mb-2">
+        <div
+          className="p-2.5 rounded-xl"
+          style={{ background: "rgb(var(--accent-rgb) / 0.12)" }}
+        >
+          <Key className="w-5 h-5" style={{ color: "var(--accent)" }} />
         </div>
-        <h3 className="text-xl font-semibold text-gray-800">
-          Change Password
-        </h3>
+        <div>
+          <h3 className="text-xl font-semibold text-slate-900 dark:text-white">
+            Change Password
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Use at least 8 characters with mixed case and a number.
+          </p>
+        </div>
       </div>
 
       {/* Success Message */}
@@ -157,11 +165,11 @@ function ChangePassword() {
 
       {/* Current Password */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
           Current Password
         </label>
         <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
           <input
             type={showCurrentPassword ? "text" : "password"}
             name="currentPassword"
@@ -170,12 +178,12 @@ function ChangePassword() {
             onChange={handleChange}
             disabled={isLoading}
             className={`
-              w-full pl-10 pr-12 py-3 border rounded-xl
-              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+              w-full pl-10 pr-12 py-3 border rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100
+              focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 focus:border-transparent
               transition-all
               ${errors.currentPassword 
-                ? "border-red-300 bg-red-50" 
-                : "border-gray-200 hover:border-gray-300"
+                ? "border-red-300 bg-red-50 dark:bg-red-500/10" 
+                : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
               }
               ${isLoading ? "opacity-50 cursor-not-allowed" : ""}
             `}
@@ -183,7 +191,8 @@ function ChangePassword() {
           <button
             type="button"
             onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-lg transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
           >
             {showCurrentPassword ? (
               <EyeOff className="w-5 h-5 text-gray-400" />
@@ -202,11 +211,11 @@ function ChangePassword() {
 
       {/* New Password */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
           New Password
         </label>
         <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
           <input
             type={showNewPassword ? "text" : "password"}
             name="newPassword"
@@ -215,12 +224,12 @@ function ChangePassword() {
             onChange={handleChange}
             disabled={isLoading}
             className={`
-              w-full pl-10 pr-12 py-3 border rounded-xl
-              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+              w-full pl-10 pr-12 py-3 border rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100
+              focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 focus:border-transparent
               transition-all
               ${errors.newPassword 
-                ? "border-red-300 bg-red-50" 
-                : "border-gray-200 hover:border-gray-300"
+                ? "border-red-300 bg-red-50 dark:bg-red-500/10" 
+                : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
               }
               ${isLoading ? "opacity-50 cursor-not-allowed" : ""}
             `}
@@ -228,7 +237,8 @@ function ChangePassword() {
           <button
             type="button"
             onClick={() => setShowNewPassword(!showNewPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-lg transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            aria-label={showNewPassword ? "Hide new password" : "Show new password"}
           >
             {showNewPassword ? (
               <EyeOff className="w-5 h-5 text-gray-400" />
@@ -242,14 +252,14 @@ function ChangePassword() {
         {form.newPassword && (
           <div className="mt-2">
             <div className="flex items-center gap-2">
-              <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+              <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                 <div 
                   className={`h-full ${getStrengthColor(passwordStrength)} transition-all duration-300`}
                   style={{ width: `${(passwordStrength / 5) * 100}%` }}
                 />
               </div>
               {getStrengthLabel(passwordStrength) && (
-                <span className="text-xs font-medium text-gray-600">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   {getStrengthLabel(passwordStrength)}
                 </span>
               )}
@@ -266,11 +276,11 @@ function ChangePassword() {
 
       {/* Confirm Password */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
           Confirm New Password
         </label>
         <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
           <input
             type={showConfirmPassword ? "text" : "password"}
             name="confirmPassword"
@@ -279,12 +289,12 @@ function ChangePassword() {
             onChange={handleChange}
             disabled={isLoading}
             className={`
-              w-full pl-10 pr-12 py-3 border rounded-xl
-              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+              w-full pl-10 pr-12 py-3 border rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100
+              focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 focus:border-transparent
               transition-all
               ${errors.confirmPassword 
-                ? "border-red-300 bg-red-50" 
-                : "border-gray-200 hover:border-gray-300"
+                ? "border-red-300 bg-red-50 dark:bg-red-500/10" 
+                : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
               }
               ${isLoading ? "opacity-50 cursor-not-allowed" : ""}
             `}
@@ -292,7 +302,8 @@ function ChangePassword() {
           <button
             type="button"
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-lg transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
           >
             {showConfirmPassword ? (
               <EyeOff className="w-5 h-5 text-gray-400" />
@@ -314,14 +325,14 @@ function ChangePassword() {
         type="submit"
         disabled={isLoading}
         className={`
-          w-full bg-gradient-to-r from-blue-600 to-blue-700
-          text-white py-3 rounded-xl font-medium
-          hover:from-blue-700 hover:to-blue-800
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+          w-full text-white py-3 rounded-xl font-medium
+          hover:opacity-95
+          focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 focus:ring-offset-2
           transition-all duration-200
           flex items-center justify-center gap-2
           ${isLoading ? "opacity-70 cursor-not-allowed" : ""}
         `}
+        style={{ background: "var(--accent)" }}
       >
         {isLoading ? (
           <>
