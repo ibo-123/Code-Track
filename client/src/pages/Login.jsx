@@ -16,6 +16,7 @@ import {
   BarChart3,
   Trophy,
   Flame,
+  Sparkles,
 } from "lucide-react";
 import { loginUser } from "../services/authService";
 import { useAuth } from "../context/AuthContext";
@@ -30,6 +31,26 @@ const HAS_DEMO = Boolean(DEMO_EMAIL && DEMO_PASSWORD);
 
 const REMEMBER_EMAIL_KEY = "rememberedEmail";
 const LAST_NAME_KEY = "lastLoginName";
+const ACCENT_MARK =
+  "linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #0f172a))";
+
+const HIGHLIGHTS = [
+  {
+    icon: BarChart3,
+    title: "Rating analytics",
+    copy: "See contest deltas, solve volume, and where the graph is moving.",
+  },
+  {
+    icon: Trophy,
+    title: "Contest board",
+    copy: "Upcoming Codeforces rounds sit next to your rated history.",
+  },
+  {
+    icon: Flame,
+    title: "Streaks that stick",
+    copy: "Keep the daily solve habit visible after every session.",
+  },
+];
 
 function Login() {
   const navigate = useNavigate();
@@ -39,31 +60,27 @@ function Login() {
   const redirectTo = location.state?.from?.pathname || "/dashboard";
   const flashMessage = location.state?.message || "";
 
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState(() => ({
+    email: localStorage.getItem(REMEMBER_EMAIL_KEY) || "",
+    password: "",
+  }));
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(
+    () => Boolean(localStorage.getItem(REMEMBER_EMAIL_KEY))
+  );
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [touched, setTouched] = useState({});
-  const [lastName, setLastName] = useState("");
+  const [lastName] = useState(() => localStorage.getItem(LAST_NAME_KEY) || "");
 
-  // Restore remembered email + greeting name
   useEffect(() => {
-    const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
-    const savedName = localStorage.getItem(LAST_NAME_KEY);
-    if (savedEmail) {
-      setForm((prev) => ({ ...prev, email: savedEmail }));
-      setRememberMe(true);
-    }
-    if (savedName) setLastName(savedName);
     if (flashMessage) {
       toast.info(flashMessage);
     }
   }, [flashMessage]);
 
-  // Already signed in → leave login
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
       navigate(redirectTo, { replace: true });
@@ -165,11 +182,12 @@ function Login() {
       const status = err.response?.status;
       const message =
         err.response?.data?.message ||
-        (status === 500
-          ? "Server error. Please try again later."
-          : "Login failed. Please try again.");
+        (!err.response
+          ? "Cannot reach CodeTrack. Check that the API is running."
+          : status === 500
+            ? "Server error. Please try again later."
+            : "Login failed. Please try again.");
 
-      // Unverified → send to OTP with email prefilled
       if (status === 403 && /verify/i.test(message)) {
         toast.info("Verify your email to continue");
         navigate("/verify-email", {
@@ -182,7 +200,10 @@ function Login() {
       setError(message);
       toast.error(message);
       setForm((prev) => ({ ...prev, password: "" }));
-      setPasswordError("Invalid credentials");
+      setShowPassword(false);
+      if (status === 400 || status === 401) {
+        setPasswordError("Invalid credentials");
+      }
     } finally {
       setLoading(false);
     }
@@ -224,291 +245,348 @@ function Login() {
   }
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center px-4 py-10 overflow-hidden bg-slate-50 dark:bg-slate-950">
-      {/* Atmosphere */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.4] dark:opacity-[0.25]"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgb(148 163 184 / 0.15) 1px, transparent 1px),
-            linear-gradient(to bottom, rgb(148 163 184 / 0.15) 1px, transparent 1px)
-          `,
-          backgroundSize: "48px 48px",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[640px] h-[320px] rounded-full blur-3xl opacity-40 dark:opacity-30"
-        style={{
-          background: `radial-gradient(ellipse, rgb(var(--accent-rgb) / 0.35), transparent 70%)`,
-        }}
-      />
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+        <aside className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between px-12 py-10 text-white">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(160deg, #0b1220 0%, #111827 42%, color-mix(in srgb, var(--accent) 42%, #0f172a) 100%)",
+            }}
+          />
+          <div
+            className="pointer-events-none absolute -left-16 top-24 h-72 w-72 rounded-full blur-3xl opacity-50"
+            style={{ background: "rgb(var(--accent-rgb) / 0.45)" }}
+          />
+          <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-30"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px)",
+              backgroundSize: "42px 42px",
+            }}
+          />
 
-      {/* Top bar */}
-      <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:opacity-80 transition-opacity"
-        >
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
-            style={{ background: "var(--accent)" }}
-          >
-            <Code2 className="w-4 h-4" />
-          </span>
-          <span className="tracking-tight">
-            Code<span style={{ color: "var(--accent)" }}>Track</span>
-          </span>
-        </Link>
-        <ThemeToggle variant="icon" />
-      </div>
-
-      <div className="relative w-full max-w-md z-10">
-        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-xl shadow-slate-900/5 dark:shadow-black/40 p-8">
-          {/* Header */}
-          <div className="text-center mb-7">
-            <div
-              className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-lg"
+          <Link to="/" className="relative z-10 inline-flex items-center gap-3">
+            <span
+              className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg"
               style={{
-                background: `linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #0f172a))`,
-                boxShadow: `0 12px 28px rgb(var(--accent-rgb) / 0.35)`,
+                background: ACCENT_MARK,
               }}
             >
-              <LogIn className="w-7 h-7" />
+              <Code2 className="h-5 w-5" />
+            </span>
+            <span className="text-lg font-semibold tracking-tight">
+              Code<span style={{ color: "var(--accent)" }}>Track</span>
+            </span>
+          </Link>
+
+          <div className="relative z-10 max-w-lg space-y-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200">
+              <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
+              Competitive programming, tracked in one place
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {greeting}
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-              Sign in to track rating, contests, and streaks
-            </p>
+            <div className="space-y-4">
+              <h2 className="text-4xl font-semibold leading-tight tracking-tight">
+                Sign in and pick up the rating graph where you left off.
+              </h2>
+              <p className="max-w-md text-sm leading-6 text-slate-300">
+                CodeTrack keeps Codeforces rating, contests, and streaks together
+                so the next session starts with context, not a blank dashboard.
+              </p>
+            </div>
+            <ul className="space-y-3">
+              {HIGHLIGHTS.map(({ icon: Icon, title, copy }) => (
+                <li
+                  key={title}
+                  className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+                >
+                  <span
+                    className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                    style={{ background: "rgb(var(--accent-rgb) / 0.18)" }}
+                  >
+                    <Icon className="h-4 w-4" style={{ color: "var(--accent)" }} />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold">{title}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-slate-300">
+                      {copy}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Error */}
-          {error && (
-            <div className="mb-5 flex gap-3 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3.5">
-              <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-red-700 dark:text-red-300">
-                  Login failed
-                </p>
-                <p className="text-xs text-red-600/90 dark:text-red-400 mt-0.5">
-                  {error}
-                </p>
-              </div>
-            </div>
-          )}
+          <p className="relative z-10 text-xs text-slate-400">
+            JWT session · email verification · Codeforces sync
+          </p>
+        </aside>
 
-          {/* Demo — only when env is set */}
-          {HAS_DEMO ? (
-            <button
-              type="button"
-              onClick={fillDemoCredentials}
-              disabled={loading}
-              className="mb-5 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:border-[var(--accent)]/40 hover:text-slate-900 dark:hover:text-white transition-colors disabled:opacity-50"
+        <main className="relative flex flex-col px-4 py-6 sm:px-8 lg:px-12">
+          <div className="mb-8 flex items-center justify-between">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 text-sm font-semibold lg:invisible"
             >
-              <Fingerprint className="w-4 h-4" style={{ color: "var(--accent)" }} />
-              <span>Use demo credentials</span>
-              <ArrowRight className="w-4 h-4 opacity-60" />
-            </button>
-          ) : (
-            <div className="mb-5 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 px-3 py-2.5 text-center text-xs text-slate-500 dark:text-slate-400">
-              New here?{" "}
-              <Link
-                to="/register"
-                className="font-medium hover:underline"
-                style={{ color: "var(--accent)" }}
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
+                style={{
+                  background: ACCENT_MARK,
+                }}
               >
-                Create an account
-              </Link>{" "}
-              to sync Codeforces
-            </div>
-          )}
+                <Code2 className="h-4 w-4" />
+              </span>
+              Code<span style={{ color: "var(--accent)" }}>Track</span>
+            </Link>
+            <ThemeToggle
+              variant="icon"
+              className="border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            />
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            {/* Email */}
-            <div>
-              <label
-                htmlFor="login-email"
-                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center pb-10">
+            <div className="mb-8">
+              <div
+                className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-white lg:hidden"
+                style={{
+                  background: ACCENT_MARK,
+                }}
               >
-                Email address
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-slate-400" />
-                <Input
-                  id="login-email"
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  placeholder="you@example.com"
-                  disabled={loading}
-                  autoFocus
-                  className={`pl-10 h-11 bg-white dark:bg-slate-950/50 border-slate-200 dark:border-slate-700 ${
-                    touched.email && emailError
-                      ? "border-red-400 focus-visible:ring-red-400/30"
-                      : touched.email && emailValid
-                        ? "border-emerald-400 focus-visible:ring-emerald-400/30"
-                        : ""
-                  }`}
-                />
-                {touched.email && emailValid && !emailError && (
-                  <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-emerald-500" />
-                )}
+                <LogIn className="h-5 w-5" />
               </div>
-              {touched.email && emailError && (
-                <p className="mt-1 flex items-center gap-1 text-xs text-red-500">
-                  <AlertCircle className="w-3 h-3" />
-                  {emailError}
-                </p>
-              )}
+              <h1 className="text-3xl font-semibold tracking-tight">{greeting}</h1>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Sign in to track rating, contests, and streaks.
+              </p>
             </div>
 
-            {/* Password */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label
-                  htmlFor="login-password"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                >
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  className="text-xs font-medium hover:underline"
+            {error && (
+              <div
+                role="alert"
+                className="mb-5 flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5 dark:border-red-500/30 dark:bg-red-500/10"
+              >
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+                <div>
+                  <p className="text-sm font-medium text-red-700 dark:text-red-300">
+                    Login failed
+                  </p>
+                  <p className="mt-0.5 text-xs text-red-600/90 dark:text-red-400">
+                    {error}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {HAS_DEMO ? (
+              <button
+                type="button"
+                onClick={fillDemoCredentials}
+                disabled={loading}
+                className="mb-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 transition-colors hover:border-[var(--accent)]/40 hover:text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
+              >
+                <Fingerprint className="h-4 w-4" style={{ color: "var(--accent)" }} />
+                Use demo credentials
+                <ArrowRight className="h-4 w-4 opacity-60" />
+              </button>
+            ) : (
+              <div className="mb-5 rounded-2xl border border-dashed border-slate-200 px-3 py-2.5 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                New here?{" "}
+                <Link
+                  to="/register"
+                  className="font-medium hover:underline"
                   style={{ color: "var(--accent)" }}
                 >
-                  Forgot password?
-                </button>
+                  Create an account
+                </Link>{" "}
+                to sync Codeforces
               </div>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-slate-400" />
-                <Input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  placeholder="Enter your password"
-                  disabled={loading}
-                  autoComplete="current-password"
-                  className={`pl-10 pr-11 h-11 bg-white dark:bg-slate-950/50 border-slate-200 dark:border-slate-700 ${
-                    touched.password && passwordError
-                      ? "border-red-400 focus-visible:ring-red-400/30"
-                      : ""
-                  }`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  tabIndex={-1}
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="login-email"
+                  className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-4.5 w-4.5" />
-                  ) : (
-                    <Eye className="h-4.5 w-4.5" />
-                  )}
-                </button>
-              </div>
-              {touched.password && passwordError && (
-                <p className="mt-1 flex items-center gap-1 text-xs text-red-500">
-                  <AlertCircle className="w-3 h-3" />
-                  {passwordError}
-                </p>
-              )}
-            </div>
-
-            {/* Remember */}
-            <div className="flex items-center justify-between pt-0.5">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 accent-[var(--accent)]"
-                />
-                <span className="text-sm text-slate-600 dark:text-slate-400">
-                  Remember me
-                </span>
-              </label>
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                <Shield className="w-3 h-3" />
-                JWT secured
-              </span>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 rounded-xl font-semibold text-white shadow-md disabled:opacity-50"
-              style={{
-                background: "var(--accent)",
-                boxShadow: `0 8px 20px rgb(var(--accent-rgb) / 0.35)`,
-              }}
-            >
-              {loading ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Signing in…
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2">
-                  Sign in
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              )}
-            </Button>
-          </form>
-
-          {/* After login — what you get (replaces dead social buttons) */}
-          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
-            <p className="mb-3 text-center text-[11px] uppercase tracking-wider text-slate-400">
-              After you sign in
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { icon: BarChart3, label: "Analytics" },
-                { icon: Trophy, label: "Contests" },
-                { icon: Flame, label: "Streaks" },
-              ].map(({ icon: Icon, label }) => (
-                <div
-                  key={label}
-                  className="flex flex-col items-center gap-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 px-2 py-2.5 text-center"
-                >
-                  <Icon
-                    className="w-4 h-4"
-                    style={{ color: "var(--accent)" }}
+                  Email address
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="login-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="you@example.com"
+                    disabled={loading}
+                    autoFocus
+                    aria-invalid={touched.email && !!emailError}
+                    aria-describedby={
+                      touched.email && emailError ? "login-email-error" : undefined
+                    }
+                    className={`h-12 rounded-2xl border-slate-200 bg-white pl-10 dark:border-slate-700 dark:bg-slate-900 ${
+                      touched.email && emailError
+                        ? "border-red-400 focus-visible:ring-red-400/30"
+                        : touched.email && emailValid
+                          ? "border-emerald-400 focus-visible:ring-emerald-400/30"
+                          : ""
+                    }`}
                   />
+                  {touched.email && emailValid && !emailError && (
+                    <CheckCircle className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500" />
+                  )}
+                </div>
+                {touched.email && emailError && (
+                  <p
+                    id="login-email-error"
+                    className="mt-1 flex items-center gap-1 text-xs text-red-500"
+                  >
+                    <AlertCircle className="h-3 w-3" />
+                    {emailError}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label
+                    htmlFor="login-password"
+                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="text-xs font-medium hover:underline"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Enter your password"
+                    disabled={loading}
+                    autoComplete="current-password"
+                    aria-invalid={touched.password && !!passwordError}
+                    aria-describedby={
+                      touched.password && passwordError
+                        ? "login-password-error"
+                        : undefined
+                    }
+                    className={`h-12 rounded-2xl border-slate-200 bg-white pl-10 pr-11 dark:border-slate-700 dark:bg-slate-900 ${
+                      touched.password && passwordError
+                        ? "border-red-400 focus-visible:ring-red-400/30"
+                        : ""
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    disabled={loading}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {touched.password && passwordError && (
+                  <p
+                    id="login-password-error"
+                    className="mt-1 flex items-center gap-1 text-xs text-red-500"
+                  >
+                    <AlertCircle className="h-3 w-3" />
+                    {passwordError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-0.5">
+                <label className="flex cursor-pointer select-none items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    disabled={loading}
+                    className="h-4 w-4 rounded border-slate-300 accent-[var(--accent)] dark:border-slate-600"
+                  />
+                  <span className="text-sm text-slate-600 dark:text-slate-400">
+                    Remember me
+                  </span>
+                </label>
+                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                  <Shield className="h-3 w-3" />
+                  JWT secured
+                </span>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={loading}
+                className="h-12 w-full rounded-2xl font-semibold text-white shadow-md disabled:opacity-50"
+                style={{
+                  background: "var(--accent)",
+                  boxShadow: "0 10px 24px rgb(var(--accent-rgb) / 0.28)",
+                }}
+              >
+                {loading ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Signing in…
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-2">
+                    Sign in
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 grid grid-cols-3 gap-2 lg:hidden">
+              {HIGHLIGHTS.map(({ icon: Icon, title }) => (
+                <div
+                  key={title}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl bg-white px-2 py-3 text-center shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800"
+                >
+                  <Icon className="h-4 w-4" style={{ color: "var(--accent)" }} />
                   <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                    {label}
+                    {title.split(" ")[0]}
                   </span>
                 </div>
               ))}
             </div>
+
+            <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              Don&apos;t have an account?{" "}
+              <Link
+                to="/register"
+                className="font-semibold hover:underline"
+                style={{ color: "var(--accent)" }}
+              >
+                Create one
+              </Link>
+            </p>
           </div>
-
-          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            Don&apos;t have an account?{" "}
-            <Link
-              to="/register"
-              className="font-semibold hover:underline"
-              style={{ color: "var(--accent)" }}
-            >
-              Create one
-            </Link>
-          </p>
-        </div>
-
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-          <Shield className="w-3 h-3" />
-          Credentials stay on your device &amp; our API — never shared
-        </p>
+        </main>
       </div>
     </div>
   );
