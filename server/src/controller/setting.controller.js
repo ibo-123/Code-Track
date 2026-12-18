@@ -54,7 +54,9 @@ export const getProfile = async (req, res) => {
   try {
     console.log('[PROFILE] Getting profile for user:', req.user.id);
     
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.user.id).select(
+      "-password -verificationOtp -verificationOtpExpires"
+    );
     
     if (!user) {
       console.log('[PROFILE] User not found:', req.user.id);
@@ -175,7 +177,7 @@ export const updateProfile = async (req, res) => {
         new: true,
         runValidators: false
       }
-    ).select('-password');
+    ).select("-password -verificationOtp -verificationOtpExpires");
 
     console.log('[PROFILE] Profile updated successfully');
 

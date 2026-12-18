@@ -69,7 +69,9 @@ const withTimeout = (promise, ms) =>
 
 export const getDashboard = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select("-password");
+    const user = await User.findById(req.user.id).select(
+      "-password -verificationOtp -verificationOtpExpires"
+    );
 
     if (!user) {
       return res.status(404).json({
@@ -133,7 +135,9 @@ export const getDashboard = async (req, res) => {
         syncCodeforcesData(req.user.id, { force: true }),
         SYNC_WAIT_MS
       );
-      const freshUser = await User.findById(req.user.id).select("-password");
+      const freshUser = await User.findById(req.user.id).select(
+        "-password -verificationOtp -verificationOtpExpires"
+      );
       return res.status(200).json(
         buildResponse(freshUser, result?.stats ?? cachedDashboardFromUser(freshUser), {
           cached: Boolean(result?.cached),
@@ -148,7 +152,9 @@ export const getDashboard = async (req, res) => {
         queueBackgroundSync(req.user.id, true);
       }
 
-      const freshUser = await User.findById(req.user.id).select("-password");
+      const freshUser = await User.findById(req.user.id).select(
+        "-password -verificationOtp -verificationOtpExpires"
+      );
       return res.status(200).json(
         buildResponse(
           freshUser,

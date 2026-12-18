@@ -48,7 +48,7 @@ export const connectCodeforces = async (req, res) => {
         ),
       },
       { new: true }
-    ).select("-password");
+    ).select("-password -verificationOtp -verificationOtpExpires");
 
     // Track authenticated CF connection (handle validated via CF API)
     await upsertCodeforcesConnection(req.user.id, cfUser.handle);
