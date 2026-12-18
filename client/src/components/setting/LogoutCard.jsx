@@ -170,10 +170,7 @@ function LogoutCard({
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => {
-              logout();
-              navigate("/login");
-            }}
+            onClick={() => setShowDialog(true)}
             className="p-2.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1.5"
           >
             <UserX className="w-3.5 h-3.5" />
